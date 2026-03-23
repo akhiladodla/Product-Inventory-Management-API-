@@ -14,15 +14,11 @@ namespace ProductInventoryApi.Controllers
         {
             _context = context;
         }
-
-        // GET all
         [HttpGet]
         public IActionResult GetAll()
         {
             return Ok(_context.Products.ToList());
         }
-
-        // GET by ID
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
@@ -32,8 +28,6 @@ namespace ProductInventoryApi.Controllers
 
             return Ok(product);
         }
-
-        // POST
         [HttpPost]
         public IActionResult Add(Product product)
         {
@@ -42,8 +36,6 @@ namespace ProductInventoryApi.Controllers
 
             return Ok(product);
         }
-
-        // PUT
         [HttpPut("{id}")]
         public IActionResult Update(int id, Product updated)
         {
@@ -60,8 +52,6 @@ namespace ProductInventoryApi.Controllers
 
             return Ok(product);
         }
-
-        // DELETE
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
@@ -73,6 +63,33 @@ namespace ProductInventoryApi.Controllers
             _context.SaveChanges();
 
             return Ok("Deleted");
+        }
+        [HttpGet("category/{category}")]
+        public IActionResult GetByCategory(string category)
+        {
+            var products = _context.Products
+                .Where(p => p.Category == category)
+                .ToList();
+
+            return Ok(products);
+        }
+        [HttpGet("sort")]
+        public IActionResult SortByPrice(string order = "asc")
+        {
+            var products = order.ToLower() == "desc"
+                ? _context.Products.OrderByDescending(p => p.Price).ToList()
+                : _context.Products.OrderBy(p => p.Price).ToList();
+
+            return Ok(products);
+        }
+        [HttpGet("outofstock")]
+        public IActionResult GetOutOfStock()
+        {
+            var products = _context.Products
+                .Where(p => p.StockQuantity == 0)
+                .ToList();
+
+            return Ok(products);
         }
     }
 }
